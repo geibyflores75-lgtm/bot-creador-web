@@ -19,9 +19,7 @@ def run_flask():
     app.run(host='0.0.0.0', port=port)
 
 # Credenciales
-TELEGRAM_BOT_TOKEN = "8829472057:AAEAMcDkovhi2Bs1wywoNi8Wh3fsWaWhMt8"
-
-
+TELEGRAM_BOT_TOKEN = "8829472057:AAgoaZ_VUNt1F_g8razc5QiYJAyQigIQY9U"
 VERCEL_TOKEN = "vcp_6ukPaHac1TaBbcnR8QTu1FpnqY53vzwB6HKeOZa9wCUvZv2SWzieu1SE"
 GEMINI_API_KEY = "AQ.Ab8RN6I1097cQgskX3IZCd1ChH0ghJ9V3OUs1nFYn12thMQWwg"
 
