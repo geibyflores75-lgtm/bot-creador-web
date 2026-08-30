@@ -20,9 +20,8 @@ def run_flask():
 
 # Credenciales
 TELEGRAM_BOT_TOKEN = "8829472057:AAgoaZ_VUNt1F_g8razc5QiYJAyQigIQY9U"
-
-VERCEL_TOKEN = "vcp_6ukPaHac1TaBbcnR8QTu1FpnqY53vzwB6HKeOZa9wCUvZv2SWzieu1SE"
-GEMINI_API_KEY = "AQ.Ab8RN6I1097cQgskX3IZCd1ChH0ghJ9V3OUs1nFYn12thMQWwg"
+VERCEL_TOKEN = "vcp_6ukPaHac1TaBbcnR0QTu1FpnqY53vzwB6HKeOZa9wCUvZv2SWzieu1SE"
+GEMINI_API_KEY = "AQ.Ab8RN6I1097cQgskX3IZCd1ChH0ghJ9V3OUs1nFYn12thMQVwg"
 
 genai.configure(api_key=GEMINI_API_KEY)
 model = genai.GenerativeModel("gemini-1.5-flash")
@@ -59,7 +58,7 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
             html_code = html_code.split("```")[1].split("```")[0].strip()
 
         await msg.edit_text("🌐 Publicando en Vercel...")
-        slug = re.sub(r'[^a-z0-9]', '', user_prompt.lower()[:12]) or "app"
+        slug = re.sub(r'[^a-z0-9]', '', user_prompt.lower())[:12] or "app"
         live_url = deploy_to_vercel(f"site-{slug}", html_code)
         await msg.edit_text(f"✅ **¡Sitio Desplegado!**\n\n🔗 {live_url}", parse_mode="Markdown")
     except Exception as e:
@@ -74,4 +73,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-    
