@@ -1,12 +1,27 @@
+import os
 import re
+import threading
 import requests
+from flask import Flask
 from telegram import Update
 from telegram.ext import Application, CommandHandler, MessageHandler, filters, ContextTypes
 import google.generativeai as genai
 
-TELEGRAM_BOT_TOKEN = "8829472057:AAEAMcDkovhi2Bs1wywoNi8Wh3fswaWhMt8"
-VERCEL_TOKEN = "vcp_6ukPaHac1TaBbcnR8QTuUFpnqY53vzwB6HKeOZa9WCuVzV2SMz1eu1SE"
-GEMINI_API_KEY = "AQ.Ab8RN6Il097cQqskX3IZCdlChH8ghJ9V3OUslmFYni2thMQMwg"
+# Servidor Flask para mantener activo Render (Gratis)
+app = Flask('')
+
+@app.route('/')
+def home():
+    return "Bot activo"
+
+def run_flask():
+    port = int(os.environ.get("PORT", 10000))
+    app.run(host='0.0.0.0', port=port)
+
+# Credenciales
+TELEGRAM_BOT_TOKEN = "8029472057:AAEAmCDkovh12Bs1mywoNi0Wh3fswaWWt8"
+VERCEL_TOKEN = "vcp_6ukPaHac1TaBbcnR8QTu1FpnqY53vzwB6HKeOZa9wCUvZv2SWzieu1SE"
+GEMINI_API_KEY = "AQ.Ab8RN6I1097cQgskX3IZCd1ChH0ghJ9V3OUs1nFYn12thMQWwg"
 
 genai.configure(api_key=GEMINI_API_KEY)
 model = genai.GenerativeModel("gemini-1.5-flash")
@@ -33,8 +48,7 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
     try:
         system_prompt = (
             "Crea un sitio web interactivo en un único archivo HTML con CSS y JS. "
-            "Incluye <script src=\"https://telegram.org/js/telegram-web-app.js\"></script> "
-            "e inicializa Telegram WebApp. Devuelve SOLO el código HTML."
+            "Devuelve SOLO el código HTML."
         )
         response = model.generate_content(f"{system_prompt}\n\nRequerimiento: {user_prompt}")
         html_code = response.text
@@ -51,6 +65,7 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
         await msg.edit_text(f"❌ Error: {str(e)}")
 
 def main():
+    threading.Thread(target=run_flask).start()
     bot = Application.builder().token(TELEGRAM_BOT_TOKEN).build()
     bot.add_handler(CommandHandler("start", start))
     bot.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, handle_message))
@@ -58,4 +73,4 @@ def main():
 
 if __name__ == "__main__":
     main()
-  
+    
