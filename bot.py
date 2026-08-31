@@ -1,83 +1,55 @@
-import os
-import re
-import threading
-import asyncio
-import requests
-from flask import Flask
-from telegram import Update
-from telegram.ext import Application, CommandHandler, MessageHandler, filters, ContextTypes
-import google.generativeai as genai
+@bot.message_handler(commands=['start'])
+def send_start(message):
+    texto = (
+        "¡Hola! Bienvenid@ a MiCreadorWeb. 🚀\n\n"
+        "Elige una opción para ver detalles de nuestros paquetes:\n\n"
+        "/basico - Sitio web básico ($1,000 MXN)\n"
+        "/estilo - Sitio a tu estilo ($2,000 MXN)\n"
+        "/premium - Sitio completo ($3,000 MXN)\n"
+        "/cotizar - Hablar con un asesor"
+    )
+    bot.reply_to(message, texto)
 
-# Servidor Flask para mantener activo Render
-app = Flask('')
+@bot.message_handler(commands=['basico'])
+def send_basico(message):
+    texto = (
+        "📌 **Plan Básico ($1,000 MXN)**\n\n"
+        "• Landing Page (Página única)\n"
+        "• Adaptable a celulares y laptops\n"
+        "• Botón directo a WhatsApp\n"
+        "• Entrega rápida\n\n"
+        "👉 Presiona /cotizar para comenzar."
+    )
+    bot.reply_to(message, texto, parse_mode="Markdown")
 
-@app.route('/')
-def home():
-    return "Bot activo"
+@bot.message_handler(commands=['estilo'])
+def send_estilo(message):
+    texto = (
+        "🎨 **Plan A Tu Estilo ($2,000 MXN)**\n\n"
+        "• Hasta 3 secciones personalizadas\n"
+        "• Integración con redes sociales\n"
+        "• Formulario de contacto\n"
+        "• Optimización de carga rápida\n\n"
+        "👉 Presiona /cotizar para comenzar."
+    )
+    bot.reply_to(message, texto, parse_mode="Markdown")
 
-def run_flask():
-    port = int(os.environ.get("PORT", 10000))
-    app.run(host='0.0.0.0', port=port)
+@bot.message_handler(commands=['premium'])
+def send_premium(message):
+    texto = (
+        "🚀 **Plan Premium ($3,000 MXN)**\n\n"
+        "• Sitio web multi-página completo\n"
+        "• Diseño 100% a la medida\n"
+        "• Catálogo o botón de pagos\n"
+        "• Configuración de dominio y hosting\n\n"
+        "👉 Presiona /cotizar para comenzar."
+    )
+    bot.reply_to(message, texto, parse_mode="Markdown")
 
-# Credenciales
-TELEGRAM_BOT_TOKEN = "8829472057:AAgoaZ_VUNt1F_g8razc5QiYJAyQigIQY9U"
-VERCEL_TOKEN = "vcp_6ukPaHac1TaBbcnR0QTu1FpnqY53vzwB6HKeOZa9wCUvZv2SWzieu1SE"
-GEMINI_API_KEY = "AQ.Ab8RN6I1097cQgskX3IZCd1ChH0ghJ9V3OUs1nFYn12thMQVwg"
-
-genai.configure(api_key=GEMINI_API_KEY)
-model = genai.GenerativeModel("gemini-1.5-flash")
-
-async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    await update.message.reply_text("🚀 Envíame la idea de tu web y la desplegaré en Vercel.")
-
-def deploy_to_vercel(project_name: str, html_code: str) -> str:
-    url = "https://api.vercel.com/v13/deployments"
-    headers = {"Authorization": f"Bearer {VERCEL_TOKEN}", "Content-Type": "application/json"}
-    payload = {
-        "name": project_name,
-        "files": [{"file": "index.html", "data": html_code}],
-        "projectSettings": {"framework": None}
-    }
-    response = requests.post(url, headers=headers, json=payload)
-    if response.status_code in [200, 201]:
-        return f"https://{response.json()['url']}"
-    raise Exception(f"Error Vercel: {response.text}")
-
-async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    user_prompt = update.message.text
-    msg = await update.message.reply_text("🤖 Diseñando el sitio web con Gemini...")
-    try:
-        system_prompt = (
-            "Crea un sitio web interactivo en un único archivo HTML con CSS y JS. "
-            "Devuelve SOLO el código HTML."
-        )
-        response = model.generate_content(f"{system_prompt}\n\nRequerimiento: {user_prompt}")
-        html_code = response.text
-        if "```html" in html_code:
-            html_code = html_code.split("```html")[1].split("```")[0].strip()
-        elif "```" in html_code:
-            html_code = html_code.split("```")[1].split("```")[0].strip()
-
-        await msg.edit_text("🌐 Publicando en Vercel...")
-        slug = re.sub(r'[^a-z0-9]', '', user_prompt.lower())[:12] or "app"
-        live_url = deploy_to_vercel(f"site-{slug}", html_code)
-        await msg.edit_text(f"✅ **¡Sitio Desplegado!**\n\n🔗 {live_url}", parse_mode="Markdown")
-    except Exception as e:
-        await msg.edit_text(f"❌ Error: {str(e)}")
-
-def main():
-    # Inicia Flask en un hilo independiente
-    flask_thread = threading.Thread(target=run_flask)
-    flask_thread.daemon = True
-    flask_thread.start()
-
-    # Construye e inicia la aplicación del bot
-    application = Application.builder().token(TELEGRAM_BOT_TOKEN).build()
-    application.add_handler(CommandHandler("start", start))
-    application.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, handle_message))
-    
-    application.run_polling(drop_pending_updates=True)
-
-if __name__ == "__main__":
-    main()
-            
+@bot.message_handler(commands=['cotizar'])
+def send_cotizar(message):
+    texto = (
+        "💬 **Atención Personalizada**\n\n"
+        "Escríbeme directamente para revisar los detalles de tu proyecto o déjame un mensaje con tu idea."
+    )
+    bot.reply_to(message, texto, parse_mode="Markdown")
