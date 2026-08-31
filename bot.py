@@ -1,13 +1,14 @@
 import os
 import re
 import threading
+import asyncio
 import requests
 from flask import Flask
 from telegram import Update
 from telegram.ext import Application, CommandHandler, MessageHandler, filters, ContextTypes
 import google.generativeai as genai
 
-# Servidor Flask para mantener activo Render (Gratis)
+# Servidor Flask para mantener activo Render
 app = Flask('')
 
 @app.route('/')
@@ -65,11 +66,18 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
         await msg.edit_text(f"❌ Error: {str(e)}")
 
 def main():
-    threading.Thread(target=run_flask).start()
-    bot = Application.builder().token(TELEGRAM_BOT_TOKEN).build()
-    bot.add_handler(CommandHandler("start", start))
-    bot.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, handle_message))
-    bot.run_polling()
+    # Inicia Flask en un hilo independiente
+    flask_thread = threading.Thread(target=run_flask)
+    flask_thread.daemon = True
+    flask_thread.start()
+
+    # Construye e inicia la aplicación del bot
+    application = Application.builder().token(TELEGRAM_BOT_TOKEN).build()
+    application.add_handler(CommandHandler("start", start))
+    application.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, handle_message))
+    
+    application.run_polling(drop_pending_updates=True)
 
 if __name__ == "__main__":
     main()
+            
